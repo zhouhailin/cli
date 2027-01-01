@@ -4,22 +4,23 @@ use crate::core::cache;
 use crate::core::installer::{install_offline, InstallContext};
 use crate::core::interact::{is_interactive, select};
 use crate::core::offline;
-use crate::core::tools::{go, java, maven, node, rust};
+use crate::core::tools::{conda, go, java, maven, node, rust};
 
 /// 交互列表：中文标签 -> 工具内部名
-const TOOL_CHOICES: [(&str, &str); 7] = [
+const TOOL_CHOICES: [(&str, &str); 8] = [
     ("Java", "java"),
     ("Node.js", "node"),
     ("Go", "go"),
     ("Maven", "maven"),
     ("Maven Daemon (mvnd)", "mvnd"),
     ("Rust (rustup)", "rust"),
+    ("Conda (Miniconda/Anaconda)", "conda"),
     ("自更新", "update"),
 ];
 
-/// 离线安装：rust/os 报错；压缩包类从版本清单选择版本后安装
+/// 离线安装：rust/conda/os 报错；压缩包类从版本清单选择版本后安装
 fn offline_install(tool: &str, version_hint: Option<&str>) -> Result<()> {
-    if tool == "rust" || tool == "os" {
+    if tool == "rust" || tool == "conda" || tool == "os" {
         return Err(anyhow!(
             "离线模式不支持 {tool} 安装，仅支持 java/node/go/maven/mvnd"
         ));
@@ -74,6 +75,7 @@ pub fn run(tool: Option<String>, version: Option<String>) -> Result<()> {
         "maven" => maven::install(version.as_deref()),
         "mvnd" => crate::core::tools::mvnd::install(version.as_deref()),
         "rust" => rust::install(version.as_deref()),
+        "conda" => conda::install(version.as_deref()),
         "update" => crate::core::tools::self_update::run(),
         _ => Err(anyhow!("暂不支持的安装目标: {tool}")),
     }

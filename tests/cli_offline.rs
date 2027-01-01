@@ -108,6 +108,22 @@ fn offline_install_rejects_rust() {
 }
 
 #[test]
+fn offline_install_rejects_conda() {
+    let home = tempfile::tempdir().unwrap();
+    let root = home.path().join("devkit");
+    Command::cargo_bin("cli")
+        .unwrap()
+        .env("HOME", home.path())
+        .env("DEVKIT_ROOT", &root)
+        .env("SHELL", "/bin/zsh")
+        .env("DEVKIT_OFFLINE", "true")
+        .args(["install", "conda"])
+        .assert()
+        .failure()
+        .stderr(predicate::str::contains("离线模式不支持 conda 安装"));
+}
+
+#[test]
 fn offline_install_non_tty_without_version_reports_hint() {
     let home = tempfile::tempdir().unwrap();
     let root = home.path().join("devkit");
@@ -161,4 +177,17 @@ fn download_command_rejects_unknown_tool() {
         .assert()
         .failure()
         .stderr(predicate::str::contains("暂不支持下载 rust"));
+}
+
+#[test]
+fn download_command_rejects_conda() {
+    let home = tempfile::tempdir().unwrap();
+    Command::cargo_bin("cli")
+        .unwrap()
+        .env("HOME", home.path())
+        .env("DEVKIT_ROOT", home.path().join("devkit"))
+        .args(["download", "conda"])
+        .assert()
+        .failure()
+        .stderr(predicate::str::contains("暂不支持下载 conda"));
 }
